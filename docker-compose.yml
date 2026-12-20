@@ -1,0 +1,38 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_BASE_URL: ${LLM_API_BASE_URL:-https://api.openai.com/v1}
+      WORKFLOW_DB_PATH: /data/forge.sqlite3
+      FORGE_SANDBOX_TOKEN_FILE: /run/forge/sandbox-token
+      FORGE_SANDBOX_USER_TOKEN_FILE: /run/forge/sandbox-user-token
+      FASTEMBED_CACHE_PATH: /models/fastembed
+      FORGE_PR_ALLOWED_REPOSITORY: ${FORGE_PR_ALLOWED_REPOSITORY:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8000"
+    volumes:
+      - forge_workflows:/data
+      - ./.forge:/run/forge:ro
+      - forge_models:/models
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: ${API_PROXY_TARGET:-http://api:8000}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - api
+
+volumes:
+  forge_workflows:
+  forge_models:
